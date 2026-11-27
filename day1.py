@@ -5,7 +5,7 @@ Y = 'Y'
 MINUS_X = '-X'
 MINUS_Y = '-Y'
 
-def number1_1():
+def number1():
     dataFile = open("data/day1.txt", "r")
 
     instructions = dataFile.readline()
@@ -16,49 +16,95 @@ def number1_1():
     current_y = 0
     axis = X
 
+    visited = set()
+    visited.add((current_x, current_y))
+
+    rep_x = 0
+    rep_y = 0
+    found = False
+
     for instruction in v_instructions:
         direction = instruction[0]
         blocks = int(instruction[1:])
 
+        orig_x = current_x
+        orig_y = current_y
+
         if axis == X:            
             if direction == RIGHT:
-                print (" => ")
                 current_x += blocks
                 axis = MINUS_Y
             else:
-                print (" <= ")
                 current_x -= blocks            
                 axis = Y
         elif axis == Y:
             if direction == RIGHT:
-                print (" ^ ")
                 current_y += blocks
                 axis = X
             else:
-                print (" v ")
                 current_y -= blocks
                 axis = MINUS_X
         elif axis == MINUS_X:
             if direction == RIGHT:
-                print (" <= ")
                 current_x -= blocks
                 axis = Y
             else:
-                print (" => ")
                 current_x += blocks
                 axis = MINUS_Y
         else:
             if direction == RIGHT:
-                print (" v ")
                 current_y -= blocks
                 axis = MINUS_X
             else:
-                print (" ^ ")
                 current_y += blocks
-                axis = X
+                axis = X          
+
+        if not found:
+            if orig_x == current_x:                 
+                if current_y > orig_y:
+                    for i in range(orig_y + 1, current_y + 1):      
+                        if not (current_x, i) in visited:
+                            visited.add((current_x, i))
+                        else:
+                            rep_x = current_x
+                            rep_y = i
+                            found = True
+                            break
+                else:
+                    for i in range(current_y, orig_y):
+                        if not (current_x, i) in visited:
+                            visited.add((current_x, i))
+                        else:
+                            rep_x = current_x
+                            rep_y = i
+                            found = True
+                            break
+            else:
+                if current_x > orig_x:
+                    for i in range(orig_x + 1, current_x + 1):
+                        if not (i, current_y) in visited:
+                            visited.add((i, current_y))
+                        else:
+                            rep_x = i
+                            rep_y = current_y
+                            found = True
+                            break
+                else:
+                    for i in range(current_x, orig_x):
+                        if not (i, current_y) in visited:
+                            visited.add((i, current_y))
+                        else:
+                            rep_x = i
+                            rep_y = current_y
+                            found = True
+                            break
 
     distance = abs(current_x) + abs(current_y)
 
-    print("Day 1 result: The sortest distance is " + str(distance))
+    print("Day 1 part 1 result: The sortest distance is " + str(distance))
 
-number1_1()
+    distance = abs(rep_x) + abs(rep_y)
+
+    print("Day 1 part 2 result: The sortest distance is " + str(distance))
+
+number1()
