@@ -27,6 +27,26 @@ def addLetter(quantities, entry):
 
     return res
 
+def decodeName(l_room_code, s_room_sector_id):
+    decoded = ""
+    id = int(s_room_sector_id)    
+    a_code = ord('a')
+    z_code = ord('z')
+    num_letters = z_code - a_code + 1
+    moveF = id % num_letters
+    
+    for letter in l_room_code:
+        if letter == "-":
+            decoded = decoded + " "
+        else:
+            letter_code = ord(letter)
+            if letter_code + moveF <= z_code:
+                decoded = decoded + chr(letter_code + moveF)
+            else:
+                rest = moveF - (z_code - letter_code)
+                decoded = decoded + chr(a_code - 1 + rest)
+
+    return decoded
 
 def testChecksum(room_code, checksum):
     l_room_code = list(room_code)
@@ -61,7 +81,12 @@ def number4_1():
 
         if testChecksum(s_room_code, checksum):
             total += int(s_room_sector_id)
+            decodedName = decodeName("-".join(l_room_code), s_room_sector_id)
+
+            if decodedName == "northpole object storage":
+                finalId = s_room_sector_id
 
     print("Day 4 part 1 result is " + str(total))
+    print("Day 4 part 2 result is " + finalId)
 
 number4_1()
